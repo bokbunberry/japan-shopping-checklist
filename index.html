@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ee">
+<link rel="manifest" href="manifest.webmanifest">
+<title>일본 쇼핑 체크리스트</title>
+<style>
+:root{--bg:#f5f4ee;--card:#fff;--ink:#222;--muted:#777;--line:#e4e1d8;--accent:#7d8f78;--tag:#efede5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:var(--ink)}
+header{padding:24px 18px 15px;max-width:760px;margin:auto}h1{font-size:23px;margin:0 0 7px}header p{margin:0;color:var(--muted);font-size:13px}
+.wrap{max-width:760px;margin:auto;padding:0 14px 40px}.toolbar{display:flex;gap:8px;margin:12px 0 10px}.toolbar input{flex:1;min-width:0}
+input,textarea,select{font:inherit;border:1px solid var(--line);border-radius:11px;padding:11px;background:#fff;width:100%;color:var(--ink)}
+button{font:inherit;border:0;border-radius:11px;padding:11px 14px;background:var(--accent);color:#fff;font-weight:650;cursor:pointer}
+button.secondary{background:#ece9df;color:#45443f}button.small{padding:7px 10px;font-size:12px}
+.stats{font-size:13px;color:var(--muted);margin:0 3px 12px}.list{display:grid;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:23px;padding:13px;display:grid;grid-template-columns:105px 1fr 34px;gap:13px;align-items:center;box-shadow:0 2px 6px #00000008}
+.photo{width:105px;height:105px;border:1px solid var(--line);border-radius:17px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#f7f6f2;color:#aaa;font-size:12px;text-align:center}
+.photo img{width:100%;height:100%;object-fit:contain}.ko{font-weight:750;font-size:16px;line-height:1.35;margin-bottom:7px}.jp{font-size:13px;color:#777;margin-bottom:9px;line-height:1.35}.tags{display:flex;gap:6px;flex-wrap:wrap}.tag{background:var(--tag);border-radius:9px;padding:5px 8px;font-size:12px;color:#615d54}.check{width:30px;height:30px;border:2px solid #d8d7cf;border-radius:10px;display:flex;align-items:center;justify-content:center;background:white;color:white;font-weight:900;padding:0}
+.card.done{opacity:.58}.card.done .ko{text-decoration:line-through}.card.done .check{background:var(--accent);border-color:var(--accent)}
+.cardactions{display:flex;gap:5px;margin-top:9px}.cardactions button{font-size:11px;padding:6px 9px}
+.empty{text-align:center;padding:35px 15px;color:var(--muted);background:#fff;border-radius:20px}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;justify-content:center;z-index:5}.modal.open{display:flex}.sheet{background:var(--bg);width:100%;max-width:620px;max-height:92vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(22px + env(safe-area-inset-bottom))}.sheet h2{margin:0 0 16px;font-size:20px}.field{margin:11px 0}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px 3px}.rowbtn{display:flex;gap:8px;margin-top:16px}.rowbtn button{flex:1}.searchrow{display:flex;gap:7px}.searchrow input{flex:1}.hint{font-size:11px;color:var(--muted);line-height:1.5;margin:7px 2px}
+.backupbar{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 14px}.backupbar button{font-size:12px;padding:9px 11px}.status{font-size:11px;color:var(--muted);margin:0 3px 10px;line-height:1.5}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:24px}.card{grid-template-columns:115px 1fr 34px}.photo{width:115px;height:115px}}
+</style>
+</head>
+<body>
+<header><h1>일본 쇼핑 체크리스트 🛍️</h1><p>여행 전에 담아두고, 매장에서 구매한 상품을 체크하세요.</p></header>
+<main class="wrap">
+<div class="toolbar"><input id="filter" placeholder="상품명 / 구매처 검색"><button onclick="openForm()">＋ 상품 등록</button></div>
+<div class="backupbar">
+<button class="secondary" onclick="exportBackup()">목록 백업</button>
+<button class="secondary" onclick="document.getElementById('importFile').click()">백업 복원</button>
+<input id="importFile" type="file" accept="application/json,.json" hidden>
+</div>
+<div class="status" id="status">이 기기의 브라우저에 자동 저장됩니다. 중요한 목록은 가끔 백업해 주세요.</div>
+<div class="stats" id="stats"></div><div class="list" id="list"></div>
+</main>
+<div class="modal" id="modal" onclick="if(event.target===this)closeForm()"><div class="sheet">
+<h2 id="formTitle">상품 등록</h2>
+<div class="field"><label>제품 검색 (검색 결과를 보고 아래 칸에 입력)</label><div class="searchrow"><input id="lookup" placeholder="예: 캔메이크 퀵 래쉬 컬러"><button class="secondary" onclick="searchProduct()">검색</button></div><div class="hint">검색 결과를 확인한 뒤 각 항목을 직접 입력해 주세요.</div></div>
+<div class="field"><label>제품 사진</label><input id="photo" placeholder="https://… 이미지 주소"><div class="hint">사진 주소를 넣거나 기기에서 사진을 선택할 수 있습니다.</div><input type="file" id="photoFile" accept="image/*" style="margin-top:7px"></div>
+<div class="field"><label>한국어 제품명</label><input id="ko" placeholder="예: 캔메이크 퀵 래쉬 컬러"></div>
+<div class="field"><label>일본어 제품명</label><input id="jp" placeholder="例：キャンメイク クイックラッシュカーラー"></div>
+<div class="field"><label>일본 가격 (엔)</label><input id="price" inputmode="numeric" placeholder="예: 748"></div>
+<div class="field"><label>구매처</label><input id="store" placeholder="예: 드럭스토어, 돈키호테, 로프트"></div>
+<div class="rowbtn"><button class="secondary" onclick="closeForm()">취소</button><button onclick="saveProduct()">저장</button></div>
+</div></div>
+<script>
+const DB_NAME='JapanShoppingChecklist', STORE='products', DB_VERSION=1;
+let db, products=[], editing=null, localPhoto='';
+const $=id=>document.getElementById(id);
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open(DB_NAME,DB_VERSION);req.onupgradeneeded=()=>{const d=req.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});}
+function tx(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE);}
+function allProducts(){return new Promise((resolve,reject)=>{const r=tx().getAll();r.onsuccess=()=>resolve(r.result||[]);r.onerror=()=>reject(r.error);});}
+function putProduct(p){return new Promise((resolve,reject)=>{const r=tx('readwrite').put(p);r.onsuccess=resolve;r.onerror=()=>reject(r.error);});}
+function removeProduct(id){return new Promise((resolve,reject)=>{const r=tx('readwrite').delete(id);r.onsuccess=resolve;r.onerror=()=>reject(r.error);});}
+async function refresh(){products=await allProducts();render();}
+function render(){
+ let q=$('filter').value.toLowerCase(),shown=products.filter(p=>(p.ko+p.jp+p.store).toLowerCase().includes(q));
+ $('stats').textContent=`전체 ${products.length}개 · 구매 완료 ${products.filter(p=>p.done).length}개`;
+ $('list').innerHTML=shown.length?shown.map(p=>`<article class="card ${p.done?'done':''}">
+ <div class="photo">${p.photo?`<img src="${esc(p.photo)}" onerror="this.style.display='none';this.parentNode.textContent='사진 없음'">`:'사진 없음'}</div>
+ <div><div class="ko">${esc(p.ko||'제품명 미입력')}</div><div class="jp">${esc(p.jp||'일본어 제품명 미입력')}</div>
+ <div class="tags"><span class="tag">${p.price?Number(p.price).toLocaleString()+'엔':'가격 미정'}</span><span class="tag">${esc(p.store||'구매처 미정')}</span></div>
+ <div class="cardactions"><button class="secondary small" onclick="editProduct('${p.id}')">수정</button><button class="secondary small" onclick="deleteProduct('${p.id}')">삭제</button></div></div>
+ <button class="check" aria-label="구매 완료 체크" onclick="toggle('${p.id}')">${p.done?'✓':''}</button></article>`).join(''):'<div class="empty">등록된 상품이 없어요.<br>＋ 상품 등록으로 쇼핑 목록을 만들어보세요.</div>';
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function openForm(p=null){editing=p?.id||null;localPhoto=p?.photo||'';$('formTitle').textContent=p?'상품 수정':'상품 등록';['ko','jp','price','store','photo','lookup'].forEach(k=>$(k).value=p?(k==='photo'&&p.photo?.startsWith('data:')?'기기에 저장된 사진':p[k]||''):'');$('photoFile').value='';$('modal').classList.add('open');}
+function closeForm(){$('modal').classList.remove('open');}
+async function saveProduct(){let old=products.find(p=>p.id===editing);let photo=localPhoto||$('photo').value.trim();let p={id:editing||Date.now().toString(),ko:$('ko').value.trim(),jp:$('jp').value.trim(),price:$('price').value.replace(/[^\d]/g,''),store:$('store').value.trim(),photo,done:old?.done||false};if(!p.ko&&!p.jp){alert('한국어 또는 일본어 제품명을 입력해주세요.');return}try{await putProduct(p);await refresh();closeForm();$('status').textContent='저장 완료 · 이 브라우저에 자동 저장되었습니다.';}catch(e){alert('저장에 실패했습니다. 기기의 저장 공간을 확인해 주세요.');}}
+function editProduct(id){openForm(products.find(p=>p.id===id));}
+async function deleteProduct(id){if(confirm('이 상품을 삭제할까요?')){await removeProduct(id);await refresh();}}
+async function toggle(id){let p=products.find(p=>p.id===id);await putProduct({...p,done:!p.done});await refresh();}
+function searchProduct(){let q=$('lookup').value.trim()||$('ko').value.trim()||$('jp').value.trim();if(q)window.open('https://www.google.com/search?q='+encodeURIComponent(q+' 日本 商品 価格'),'_blank');}
+$('photoFile').addEventListener('change',e=>{let f=e.target.files[0];if(f){let r=new FileReader();r.onload=()=>{localPhoto=r.result;$('photo').value='기기에 저장된 사진';};r.readAsDataURL(f);}});
+$('filter').addEventListener('input',render);
+async function exportBackup(){try{const data={app:'japan-shopping-checklist',version:1,exportedAt:new Date().toISOString(),products:await allProducts()};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='japan-shopping-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);$('status').textContent='백업 파일을 만들었습니다. 파일 앱에 저장해 주세요.';}catch(e){alert('백업 파일을 만들지 못했습니다.');}}
+$('importFile').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const data=JSON.parse(await f.text());const items=Array.isArray(data)?data:data.products;if(!Array.isArray(items))throw new Error('invalid');if(!confirm(`${items.length}개 상품을 복원할까요? 기존 상품은 유지하고 같은 ID는 덮어씁니다.`))return;for(const p of items){if(p&&p.id)await putProduct(p);}await refresh();$('status').textContent='복원이 완료되었습니다.';}catch(err){alert('백업 파일을 읽을 수 없습니다. 올바른 JSON 백업 파일인지 확인해 주세요.');}finally{e.target.value='';}});
+(async()=>{try{db=await openDB();await refresh();if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});}catch(e){$('status').textContent='브라우저 저장소를 사용할 수 없습니다. 사파리의 개인정보 보호 브라우징이 아닌 일반 탭에서 열어 주세요.';console.error(e);}})();
+</script>
+</body></html>
