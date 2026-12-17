@@ -1,0 +1,10 @@
+{
+  "name": "일본 쇼핑 체크리스트",
+  "short_name": "일본 쇼핑",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f4ee",
+  "theme_color": "#f5f4ee",
+  "icons": []
+}
