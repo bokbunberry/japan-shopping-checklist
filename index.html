@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f4ee">
+<title>일본 쇼핑 체크리스트</title>
+<style>html
+:root{--bg:#f5f4ee;--card:#fff;--ink:#24231f;--muted:#77746c;--line:#e4e1d8;--accent:#82927d;--tag:#efede5;--shadow:0 2px 8px #302b1b0b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans KR",sans-serif;color:var(--ink)}
+header{max-width:780px;margin:auto;padding:24px 18px 14px}h1{font-size:23px;margin:0 0 6px;letter-spacing:-.5px}header p{font-size:12px;color:var(--muted);margin:0}
+.wrap{max-width:780px;margin:auto;padding:0 14px 45px}.topline{display:flex;gap:8px;align-items:center;margin:13px 0 12px}.topline input{flex:1;min-width:0}
+input,textarea{font:inherit;border:1px solid var(--line);border-radius:12px;padding:11px;background:white;color:var(--ink);width:100%;outline:none}input:focus,textarea:focus{border-color:#9eaa98}
+button{font:inherit;border:0;border-radius:12px;padding:11px 14px;background:var(--accent);color:white;font-weight:650;cursor:pointer;white-space:nowrap}button.secondary{background:#eae8df;color:#49473f}button.ghost{background:transparent;color:#666;padding:7px 8px}
+.actions{display:flex;justify-content:space-between;align-items:center;margin:0 2px 11px}.actions .left,.actions .right{display:flex;gap:6px;align-items:center}.actions button{font-size:12px;padding:8px 10px}.stats{font-size:12px;color:var(--muted);margin:0 3px 12px}
+.list{display:grid;gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:23px;padding:12px;display:grid;grid-template-columns:102px minmax(0,1fr) 34px;gap:12px;align-items:center;box-shadow:var(--shadow)}
+.photo{width:102px;height:102px;border:1px solid var(--line);border-radius:17px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#faf9f6;color:#aaa;font-size:11px;text-align:center}
+.photo img{width:100%;height:100%;object-fit:contain}.ko{font-weight:750;font-size:15px;line-height:1.35;margin-bottom:6px}.jp{font-size:12px;color:#777;margin-bottom:8px;line-height:1.4;overflow-wrap:anywhere}.tags{display:flex;gap:5px;flex-wrap:wrap}.tag{background:var(--tag);border-radius:9px;padding:5px 7px;font-size:11px;color:#615d54}.check{width:30px;height:30px;border:2px solid #d8d7cf;border-radius:10px;background:white;color:white;padding:0;display:flex;align-items:center;justify-content:center;font-size:18px}
+.card.done{opacity:.57}.card.done .ko{text-decoration:line-through}.card.done .check{background:var(--accent);border-color:var(--accent)}
+.cardtools{display:flex;gap:4px;margin-top:7px}.cardtools button{font-size:11px;padding:5px 8px}
+.empty{text-align:center;padding:38px 15px;color:var(--muted);background:white;border-radius:20px;font-size:13px;line-height:1.8}
+.modal{position:fixed;inset:0;background:#0006;display:none;align-items:flex-end;justify-content:center;z-index:10}.modal.open{display:flex}.sheet{background:var(--bg);width:100%;max-width:650px;max-height:94vh;overflow:auto;border-radius:24px 24px 0 0;padding:19px 17px calc(20px + env(safe-area-inset-bottom))}
+.sheet h2{margin:0 0 14px;font-size:20px}.field{margin:10px 0}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px 3px}.row{display:flex;gap:7px}.row>*{min-width:0}.row input{flex:1}.hint{font-size:11px;color:var(--muted);line-height:1.55;margin:6px 2px}
+.rowbtn{display:flex;gap:8px;margin-top:17px}.rowbtn button{flex:1}.results{display:grid;gap:8px;margin-top:10px}.result{display:grid;grid-template-columns:62px 1fr auto;gap:9px;align-items:center;padding:8px;background:#fff;border:1px solid var(--line);border-radius:14px}.result img{width:62px;height:62px;object-fit:contain;background:#faf9f6;border-radius:9px}.result .name{font-size:12px;font-weight:650;line-height:1.4}.result .meta{font-size:11px;color:var(--muted);margin-top:4px}.result button{font-size:11px;padding:8px}.notice{background:#eeece3;border-radius:12px;padding:10px 12px;font-size:11px;line-height:1.55;color:#625f56;margin:10px 0}
+.settingsline{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--muted);margin-top:12px}.settings{display:none;background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;margin-top:8px}.settings.open{display:block}
+@media(min-width:600px){.modal{align-items:center}.sheet{border-radius:24px}.card{grid-template-columns:112px minmax(0,1fr) 34px}.photo{width:112px;height:112px}}
+</style>
+</head>
+<body>
+<header><h1>일본 쇼핑 체크리스트 🛍️</h1><p>여행 전에 담아두고, 매장에서 구매한 상품을 체크하세요.</p></header>
+<main class="wrap">
+ <div class="topline"><input id="filter" placeholder="상품명 또는 구매처 검색"><button onclick="openForm()">＋ 상품 등록</button></div>
+ <div class="actions"><div class="left"><button class="secondary" onclick="exportData()">백업</button><button class="secondary" onclick="$('importFile').click()">복원</button><input id="importFile" type="file" accept="application/json" hidden></div><div class="right"><button class="secondary" onclick="toggleSettings()">API 설정</button></div></div>
+ <div class="settings" id="settings">
+  <div class="field"><label>라쿠텐 Application ID</label><input id="appId" placeholder="라쿠텐 개발자 페이지에서 발급"></div>
+  <div class="field"><label>라쿠텐 Access Key</label><input id="accessKey" placeholder="Access Key 입력"></div>
+  <div class="hint">상품 자동 검색을 사용하려면 라쿠텐 웹서비스 계정에서 Application ID와 Access Key를 발급받아 입력하세요. 키는 이 브라우저에만 저장됩니다.</div>
+  <div class="rowbtn"><button class="secondary" onclick="toggleSettings()">닫기</button><button onclick="saveKeys()">키 저장</button></div>
+  <div class="hint"><a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">라쿠텐 웹서비스에서 발급받기 ↗</a></div>
+ </div>
+ <div class="stats" id="stats"></div><div class="list" id="list"></div>
+</main>
+<div class="modal" id="modal" onclick="if(event.target===this)closeForm()"><div class="sheet">
+ <h2 id="formTitle">상품 등록</h2>
+ <div class="field"><label>상품명 검색</label><div class="row"><input id="lookup" placeholder="예: キャンメイク クイックラッシュカーラー"><button onclick="searchRakuten()">검색</button></div><div class="hint">일본어 상품명으로 검색하면 결과에서 상품을 선택해 사진·일본어명·가격·판매처를 자동 입력할 수 있어요.</div><div class="results" id="results"></div></div>
+ <div class="notice">검색 결과는 라쿠텐 입점 판매점의 상품 정보입니다. 실제 오프라인 매장 가격이나 재고와 다를 수 있으니 확인 후 수정해 주세요.</div>
+ <div class="field"><label>제품 사진</label><div class="row"><input id="photoUrl" placeholder="이미지 주소 (검색 결과 선택 시 자동 입력)"><button class="secondary" onclick="$('photoFile').click()">사진 선택</button></div><input id="photoFile" type="file" accept="image/*" hidden><div class="hint" id="photoHint">사진은 기기에 저장되어 다음에 열어도 유지됩니다.</div></div>
+ <div class="field"><label>한국어 제품명</label><input id="ko" placeholder="예: 캔메이크 퀵 래쉬 컬러"></div>
+ <div class="field"><label>일본어 제품명</label><input id="jp" placeholder="例：キャンメイク クイックラッシュカーラー"></div>
+ <div class="field"><label>일본 가격 (엔)</label><input id="price" placeholder="예: 748엔 또는 350~400엔대"></div>
+ <div class="field"><label>구매처</label><input id="store" placeholder="예: 드럭스토어, 돈키호테, 로프트"></div>
+ <div class="rowbtn"><button class="secondary" onclick="closeForm()">취소</button><button onclick="saveProduct()">저장</button></div>
+</div></div>
+<script>
+const $=id=>document.getElementById(id);
+let db,products=[],editing=null,photoData='';
+const DB_NAME='JapanShoppingDB',STORE='products';
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open(DB_NAME,1);r.onupgradeneeded=()=>{let d=r.result;if(!d.objectStoreNames.contains(STORE))d.createObjectStore(STORE,{keyPath:'id'})};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)})}
+async function init(){try{db=await openDB();await loadProducts()}catch(e){$('list').innerHTML='<div class="empty">저장 공간을 열지 못했어요. Safari에서 다시 시도해 주세요.</div>'} $('appId').value=localStorage.getItem('rakutenAppId')||'';$('accessKey').value=localStorage.getItem('rakutenAccessKey')||'';render()}
+function tx(mode='readonly'){return db.transaction(STORE,mode).objectStore(STORE)}
+function getAll(){return new Promise((res,rej)=>{let r=tx().getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function loadProducts(){products=await getAll()}
+function put(p){return new Promise((res,rej)=>{let r=tx('readwrite').put(p);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function remove(id){return new Promise((res,rej)=>{let r=tx('readwrite').delete(id);r.onsuccess=()=>res();r.onerror=()=>rej(r.error)})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){let q=$('filter').value.toLowerCase();let arr=products.filter(p=>(p.ko+' '+p.jp+' '+p.store).toLowerCase().includes(q));$('stats').textContent=`전체 ${products.length}개 · 구매 완료 ${products.filter(p=>p.done).length}개`;
+$('list').innerHTML=arr.length?arr.map(p=>`<article class="card ${p.done?'done':''}"><div class="photo">${p.photo?`<img src="${esc(p.photo)}" onerror="this.style.display='none';this.parentNode.textContent='사진 없음'">`:'사진 없음'}</div><div><div class="ko">${esc(p.ko||'제품명 미입력')}</div><div class="jp">${esc(p.jp||'일본어 제품명 미입력')}</div><div class="tags"><span class="tag">${esc(p.price||'가격 미정')}</span><span class="tag">${esc(p.store||'구매처 미정')}</span></div><div class="cardtools"><button class="secondary" onclick="editProduct('${p.id}')">수정</button><button class="secondary" onclick="deleteProduct('${p.id}')">삭제</button></div></div><button class="check" aria-label="구매 완료" onclick="toggleDone('${p.id}')">${p.done?'✓':''}</button></article>`).join(''):'<div class="empty">아직 등록된 상품이 없어요.<br>＋ 상품 등록을 눌러 쇼핑 목록을 만들어보세요.</div>'}
+function openForm(p=null){editing=p?.id||null;photoData=p?.photo||'';$('formTitle').textContent=p?'상품 수정':'상품 등록';$('lookup').value='';$('results').innerHTML='';$('photoUrl').value=p?.photo||'';$('ko').value=p?.ko||'';$('jp').value=p?.jp||'';$('price').value=p?.price||'';$('store').value=p?.store||'';$('photoFile').value='';$('modal').classList.add('open')}
+function closeForm(){$('modal').classList.remove('open')}
+async function saveProduct(){let old=products.find(p=>p.id===editing);let p={id:editing||crypto.randomUUID(),ko:$('ko').value.trim(),jp:$('jp').value.trim(),price:$('price').value.trim(),store:$('store').value.trim(),photo:photoData||$('photoUrl').value.trim(),done:old?.done||false};if(!p.ko&&!p.jp){alert('한국어 또는 일본어 제품명을 입력해 주세요.');return}await put(p);await loadProducts();render();closeForm()}
+function editProduct(id){openForm(products.find(p=>p.id===id))}
+async function deleteProduct(id){if(confirm('이 상품을 삭제할까요?')){await remove(id);await loadProducts();render()}}
+async function toggleDone(id){let p=products.find(x=>x.id===id);p.done=!p.done;await put(p);await loadProducts();render()}
+function toggleSettings(){$('settings').classList.toggle('open')}
+function saveKeys(){localStorage.setItem('rakutenAppId',$('appId').value.trim());localStorage.setItem('rakutenAccessKey',$('accessKey').value.trim());alert('API 키를 이 브라우저에 저장했어요.');toggleSettings()}
+function jsonp(url){return new Promise((resolve,reject)=>{let cb='rakutenCb'+Date.now()+Math.floor(Math.random()*1000),s=document.createElement('script'),timer=setTimeout(()=>{cleanup();reject(Error('검색 시간이 초과됐어요. API 키와 네트워크를 확인해 주세요.'))},15000);function cleanup(){clearTimeout(timer);delete window[cb];s.remove()}window[cb]=data=>{cleanup();resolve(data)};s.onerror=()=>{cleanup();reject(Error('라쿠텐 API에 연결하지 못했어요. 키 또는 API 사용 설정을 확인해 주세요.'))};s.src=url+'&callback='+cb;document.body.appendChild(s)})}
+async function searchRakuten(){let keyword=$('lookup').value.trim(),app=localStorage.getItem('rakutenAppId'),key=localStorage.getItem('rakutenAccessKey');if(!keyword){alert('검색어를 입력해 주세요.');return}if(!app||!key){$('settings').classList.add('open');alert('먼저 API 설정에서 라쿠텐 Application ID와 Access Key를 입력해 주세요.');return}
+$('results').innerHTML='<div class="hint">상품을 검색하고 있어요…</div>';
+try{let u='https://openapi.rakuten.co.jp/ichibams/api/IchibaItem/Search/20260701?'+new URLSearchParams({format:'json',formatVersion:'2',applicationId:app,accessKey:key,keyword:keyword,hits:'10',imageFlag:'1'}).toString();let data=await jsonp(u);let items=data.Items||data.items||[];if(!items.length){$('results').innerHTML='<div class="hint">검색 결과가 없어요. 다른 일본어 검색어로 시도해 주세요.</div>';return}
+$('results').innerHTML=items.map((wrap,i)=>{let it=wrap.Item||wrap.item||wrap;let imgs=it.mediumImageUrls||it.smallImageUrls||[];let img=Array.isArray(imgs)?(imgs[0]?.imageUrl||imgs[0]||''):'';return `<div class="result"><img src="${esc(img)}" onerror="this.style.visibility='hidden'"><div><div class="name">${esc(it.itemName||'상품명 없음')}</div><div class="meta">${Number(it.itemPrice||0).toLocaleString()}엔 · ${esc(it.shopName||'판매처 정보 없음')}</div></div><button onclick="chooseResult(${i})">선택</button></div>`}).join('');window._rakutenItems=items;
+}catch(e){$('results').innerHTML=`<div class="hint">${esc(e.message)}<br>API 키가 유효한지, 최신 라쿠텐 API 이용 조건을 확인해 주세요.</div>`}}
+function chooseResult(i){let w=window._rakutenItems[i],it=w.Item||w.item||w,imgs=it.mediumImageUrls||it.smallImageUrls||[],img=Array.isArray(imgs)?(imgs[0]?.imageUrl||imgs[0]||''):'';$('jp').value=it.itemName||'';$('price').value=it.itemPrice?Number(it.itemPrice).toLocaleString()+'엔':'';$('store').value=it.shopName||'';if(img){$('photoUrl').value=img;photoData=''}if(!$('ko').value.trim())$('ko').value='';$('results').innerHTML='<div class="hint">상품 정보를 입력했어요. 한국어 제품명과 나머지 항목을 확인·수정한 뒤 저장해 주세요.</div>'}
+$('photoFile').addEventListener('change',e=>{let f=e.target.files[0];if(!f)return;if(f.size>8*1024*1024){alert('사진은 8MB 이하로 선택해 주세요.');e.target.value='';return}let r=new FileReader();r.onload=()=>{photoData=r.result;$('photoUrl').value='기기에서 선택한 사진'};r.readAsDataURL(f)});
+$('filter').addEventListener('input',render);
+function exportData(){let blob=new Blob([JSON.stringify({version:1,products},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='japan-shopping-backup.json';a.click();URL.revokeObjectURL(a.href)}
+$('importFile').addEventListener('change',async e=>{let f=e.target.files[0];if(!f)return;try{let data=JSON.parse(await f.text()),arr=Array.isArray(data)?data:data.products;if(!Array.isArray(arr))throw Error();if(!confirm('현재 목록을 백업 파일의 목록으로 교체할까요?'))return;for(let p of products)await remove(p.id);for(let p of arr)await put({...p,id:p.id||crypto.randomUUID()});await loadProducts();render();alert('복원했어요.')}catch(_){alert('올바른 백업 파일이 아닙니다.')}e.target.value=''});
+init();
+</script>
+</body></html>
